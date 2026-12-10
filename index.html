@@ -823,14 +823,18 @@
                     <span class="reticle bl"></span>
                     <span class="reticle br"></span>
 
-                    <div class="portrait-viewport">
-                        <img
-                            src="tayopon_9305.JPG"
-                            alt="Official Uniform Portrait of Official Tambay John Ryan D Tayopon"
-                            onerror="this.onerror=null; this.src='https://placehold.co/420x460/0d1524/00f0ff?text=ID:+2LT-TAYOPON';"
-                        >
-                        <div class="scanline-sweep"></div>
-                    </div>
+                   <div class="portrait-viewport">
+    <img
+        id="officer-portrait"
+        src="tayopon_9305.jpg"
+        alt="Official Uniform Portrait of 2nd Lieutenant John Ryan D Tayopon"
+    >
+    <div class="portrait-fallback" id="portrait-fallback" aria-hidden="true">
+        <span class="fallback-code">2LT // TAYOPON</span>
+        <span class="fallback-note">Place <strong>tayopon_9305.jpg</strong> in the same folder as index.html</span>
+    </div>
+    <div class="scanline-sweep"></div>
+</div>
 
                     <div class="id-tag-bar">
                         <span>ID: 2LT-TAYOPON</span>
@@ -1029,15 +1033,17 @@
     </main>
 
     <script>
-        // 1. Live Digital Telemetry Clock (Philippine Standard Time / Local Time)
+        // 1. Live Digital Telemetry Clock (UTC+8 / Philippine Standard Time)
         function updateTelemetryClock() {
             const now = new Date();
-            const hours = String(now.getHours()).padStart(2, "0");
-            const minutes = String(now.getMinutes()).padStart(2, "0");
-            const seconds = String(now.getSeconds()).padStart(2, "0");
+            const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+            const phTime = new Date(utcMs + 8 * 3600000);
+            const hours = String(phTime.getHours()).padStart(2, "0");
+            const minutes = String(phTime.getMinutes()).padStart(2, "0");
+            const seconds = String(phTime.getSeconds()).padStart(2, "0");
             const clockEl = document.getElementById("hud-clock");
             if (clockEl) {
-                clockEl.textContent = "SYS.TIME // " + hours + ":" + minutes + ":" + seconds;
+                clockEl.textContent = "UTC+8 // " + hours + ":" + minutes + ":" + seconds;
             }
         }
         updateTelemetryClock();
