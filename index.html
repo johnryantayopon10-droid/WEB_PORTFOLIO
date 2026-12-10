@@ -3,9 +3,1185 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>SYS.DOSSIER // John Ryan D Tayopon — 2nd Lieutenant</title>
+
+    <!-- Google Fonts: Orbitron & Rajdhani (Display), JetBrains Mono (Telemetry), Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           1. CYBER HUD DESIGN TOKENS
+           ========================================================= */
+        :root {
+            --bg-obsidian: #060a12;
+            --surface-navy: rgba(13, 21, 36, 0.86);
+            --surface-solid: #0d1524;
+            --border-slate: #1e293b;
+            --neon-cyan: #00f0ff;
+            --neon-cyan-dim: rgba(0, 240, 255, 0.16);
+            --neon-cyan-glow: rgba(0, 240, 255, 0.35);
+            --electric-emerald: #10b981;
+            --emerald-dim: rgba(16, 185, 129, 0.16);
+            --amber-alert: #f59e0b;
+            --amber-dim: rgba(245, 158, 11, 0.16);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --font-display: 'Orbitron', 'Rajdhani', sans-serif;
+            --font-subhead: 'Rajdhani', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        /* =========================================================
+           2. RESET & CYBER GRID BACKGROUND
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            background-image:
+                linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+                radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.07), transparent 45%);
+            background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+        }
+
+        /* Subtle CRT Scanline Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 3px,
+                rgba(0, 240, 255, 0.018) 4px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* =========================================================
+           3. TOP CYBER HUD STATUS BAR
+           ========================================================= */
+        .hud-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(6, 10, 18, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-slate);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(0, 240, 255, 0.25);
+        }
+
+        .hud-topbar-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .sys-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            letter-spacing: 0.06em;
+        }
+
+        .pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--electric-emerald);
+            box-shadow: 0 0 10px var(--electric-emerald);
+            animation: pulseGlow 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .hud-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .hud-nav a {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 6px 12px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            letter-spacing: 0.05em;
+        }
+
+        .hud-nav a:hover,
+        .hud-nav a.active {
+            color: var(--neon-cyan);
+            background: var(--neon-cyan-dim);
+            border-color: rgba(0, 240, 255, 0.45);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+        }
+
+        .telemetry-clock {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--amber-alert);
+            background: var(--amber-dim);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 5px 10px;
+            border-radius: 4px;
+            letter-spacing: 0.06em;
+        }
+
+        /* =========================================================
+           4. MAIN HUD CONTAINER & CYBER PANEL COMPONENT
+           ========================================================= */
+        .hud-container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+            display: grid;
+            gap: 26px;
+        }
+
+        .cyber-panel {
+            position: relative;
+            background: var(--surface-navy);
+            border: 1px solid var(--border-slate);
+            border-radius: 8px;
+            padding: 28px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .cyber-panel:hover {
+            border-color: rgba(0, 240, 255, 0.45);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(0, 240, 255, 0.08);
+        }
+
+        /* Glowing HUD Corner Brackets */
+        .cyber-panel::before,
+        .cyber-panel::after {
+            content: "";
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: var(--neon-cyan);
+            border-style: solid;
+            pointer-events: none;
+        }
+
+        .cyber-panel::before {
+            top: -1px;
+            left: -1px;
+            border-width: 2px 0 0 2px;
+            border-top-left-radius: 6px;
+        }
+
+        .cyber-panel::after {
+            bottom: -1px;
+            right: -1px;
+            border-width: 0 2px 2px 0;
+            border-bottom-right-radius: 6px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-slate);
+        }
+
+        .section-tag {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+            margin-top: 2px;
+        }
+
+        /* =========================================================
+           5. HERO DOSSIER CARD
+           ========================================================= */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        /* Official Portrait HUD Frame */
+        .portrait-hud-box {
+            position: relative;
+            background: #080e1a;
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.14);
+        }
+
+        /* Four Corner Reticles */
+        .reticle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: var(--neon-cyan);
+            border-style: solid;
+            z-index: 4;
+            pointer-events: none;
+        }
+        .reticle.tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+        .reticle.tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
+        .reticle.bl { bottom: 34px; left: 4px; border-width: 0 0 2px 2px; }
+        .reticle.br { bottom: 34px; right: 4px; border-width: 0 2px 2px 0; }
+
+        .portrait-viewport {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 4.4;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #0f172a;
+            border: 1px solid var(--border-slate);
+        }
+
+        .portrait-viewport img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+            filter: contrast(1.04);
+        }
+
+        /* Animated Cyan Scanline Sweep */
+        .scanline-sweep {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+            box-shadow: 0 0 12px var(--neon-cyan);
+            opacity: 0.75;
+            animation: scanSweep 3.4s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanSweep {
+            0% { top: -5%; }
+            100% { top: 105%; }
+        }
+
+        .id-tag-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            letter-spacing: 0.06em;
+        }
+
+        .id-tag-bar span.verified {
+            color: var(--electric-emerald);
+        }
+
+        /* Dossier Identity Info */
+        .dossier-kicker {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: var(--amber-alert);
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+        }
+
+        .officer-name {
+            font-family: var(--font-display);
+            font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: 0.03em;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+            margin-bottom: 8px;
+        }
+
+        .rank-unit {
+            font-family: var(--font-subhead);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            letter-spacing: 0.05em;
+            margin-bottom: 16px;
+        }
+
+        .role-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .cyber-badge {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-slate);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cyber-badge.cyan {
+            border-color: rgba(0, 240, 255, 0.45);
+            color: var(--neon-cyan);
+            background: var(--neon-cyan-dim);
+        }
+
+        .cyber-badge.emerald {
+            border-color: rgba(16, 185, 129, 0.45);
+            color: var(--electric-emerald);
+            background: var(--emerald-dim);
+        }
+
+        /* Interactive System Log / Decrypt Bio Box */
+        .bio-console {
+            background: #070c16;
+            border: 1px solid var(--border-slate);
+            border-left: 3px solid var(--neon-cyan);
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            min-height: 78px;
+        }
+
+        .bio-console-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: var(--neon-cyan);
+            vertical-align: middle;
+            margin-left: 4px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .cyber-btn {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--bg-obsidian);
+            background: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            padding: 10px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
+        }
+
+        .cyber-btn:hover {
+            background: #67f7ff;
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .cyber-btn.outline {
+            background: transparent;
+            color: var(--neon-cyan);
+            box-shadow: none;
+        }
+
+        .cyber-btn.outline:hover {
+            background: var(--neon-cyan-dim);
+        }
+
+        /* =========================================================
+           6. TWO-COLUMN MIDDLE ROW: SKILLS MATRIX & MISSION GOALS
+           ========================================================= */
+        .mid-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 26px;
+        }
+
+        /* Cyber Skills Matrix */
+        .module-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .skill-module {
+            background: #080e1a;
+            border: 1px solid var(--border-slate);
+            border-radius: 6px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .skill-module:hover,
+        .skill-module.active-module {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.05);
+            box-shadow: inset 0 0 14px rgba(0, 240, 255, 0.07);
+        }
+
+        .module-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .module-name {
+            font-family: var(--font-subhead);
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.03em;
+        }
+
+        .hex-readout {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--electric-emerald);
+            background: var(--emerald-dim);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .neon-bar-track {
+            width: 100%;
+            height: 8px;
+            background: #111c30;
+            border: 1px solid var(--border-slate);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .neon-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--electric-emerald), var(--neon-cyan));
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+            transition: width 0.7s ease;
+        }
+
+        .module-spec {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .module-inspector {
+            margin-top: 14px;
+            padding: 12px 14px;
+            background: #060a12;
+            border: 1px dashed rgba(0, 240, 255, 0.35);
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--neon-cyan);
+        }
+
+        /* Mission Objectives / Life Goals */
+        .directive-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .directive-card {
+            background: #080e1a;
+            border: 1px solid var(--border-slate);
+            border-radius: 6px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .directive-card:hover {
+            border-color: rgba(0, 240, 255, 0.45);
+            transform: translateX(3px);
+        }
+
+        .directive-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .directive-id {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .status-pill {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+            user-select: none;
+        }
+
+        .status-pill.ACTIVE {
+            color: var(--electric-emerald);
+            background: var(--emerald-dim);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+        }
+
+        .status-pill.IN_PROGRESS {
+            color: var(--neon-cyan);
+            background: var(--neon-cyan-dim);
+            border: 1px solid rgba(0, 240, 255, 0.45);
+        }
+
+        .status-pill.TARGET {
+            color: var(--amber-alert);
+            background: var(--amber-dim);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+
+        .directive-title {
+            font-family: var(--font-subhead);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .directive-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================================
+           7. INTERACTIVE CSS TEXT ALIGNMENT TERMINAL
+           ========================================================= */
+        .terminal-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .align-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .align-btn {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: #080e1a;
+            border: 1px solid var(--border-slate);
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .align-btn:hover {
+            color: var(--neon-cyan);
+            border-color: rgba(0, 240, 255, 0.45);
+        }
+
+        .align-btn.active {
+            color: var(--bg-obsidian);
+            background: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+        }
+
+        .terminal-viewport {
+            background: #050810;
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.06);
+            transition: all 0.2s ease;
+        }
+
+        .terminal-welcome {
+            font-family: var(--font-display);
+            font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+            font-weight: 700;
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+            text-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+        }
+
+        .terminal-paragraph {
+            font-size: 0.96rem;
+            color: var(--text-primary);
+            max-width: 100%;
+        }
+
+        .css-syntax-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #080e1a;
+            border: 1px solid var(--border-slate);
+            border-radius: 6px;
+            padding: 12px 16px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+        }
+
+        .css-code-text {
+            color: var(--electric-emerald);
+        }
+
+        .css-code-text span.prop {
+            color: var(--neon-cyan);
+        }
+
+        /* =========================================================
+           8. FOOTER TELEMETRY BAR
+           ========================================================= */
+        .hud-footer {
+            border-top: 1px solid var(--border-slate);
+            padding-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .hud-footer strong {
+            color: var(--neon-cyan);
+        }
+
+        /* =========================================================
+           9. RESPONSIVE MEDIA QUERIES
+           ========================================================= */
+        @media (max-width: 920px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .portrait-hud-box {
+                max-width: 300px;
+                margin: 0 auto;
+            }
+
+            .mid-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hud-topbar-inner {
+                justify-content: center;
+            }
+
+            .telemetry-clock {
+                display: none;
+            }
+
+            .cyber-panel {
+                padding: 20px 16px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1> This is my first web page publish test</h1>
+
+    <!-- 1. TOP CYBER HUD STATUS BAR -->
+    <header class="hud-topbar">
+        <div class="hud-topbar-inner">
+            <div class="sys-status">
+                <span class="pulse-dot"></span>
+                <span>SYS.ONLINE // 3RD_MRB</span>
+            </div>
+
+            <nav aria-label="HUD Navigation">
+                <ul class="hud-nav">
+                    <li><a href="#identity" class="active">IDENTITY</a></li>
+                    <li><a href="#skills">SKILLS</a></li>
+                    <li><a href="#goals">GOALS</a></li>
+                    <li><a href="#css-lab">CSS_LAB</a></li>
+                </ul>
+            </nav>
+
+            <div class="telemetry-clock" id="hud-clock">UTC+8 // 00:00:00</div>
+        </div>
+    </header>
+
+    <!-- MAIN HUD WORKSPACE -->
+    <main class="hud-container">
+
+        <!-- 2. HERO DOSSIER CARD -->
+        <section id="identity" class="cyber-panel">
+            <div class="section-header">
+                <div>
+                    <div class="section-tag">// PERSONNEL_DOSSIER_01</div>
+                    <h2 class="section-title">OFFICER IDENTITY &amp; COMMAND PROFILE</h2>
+                </div>
+                <span class="cyber-badge cyan">CLEARANCE: ACTIVE_DUTY</span>
+            </div>
+
+            <div class="hero-grid">
+                <!-- Official Portrait inside Cyber HUD Frame -->
+                <div class="portrait-hud-box">
+                    <span class="reticle tl"></span>
+                    <span class="reticle tr"></span>
+                    <span class="reticle bl"></span>
+                    <span class="reticle br"></span>
+
+                    <div class="portrait-viewport">
+                        <img
+                            src="tayopon_9305.jpg"
+                            alt="Official Uniform Portrait of 2nd Lieutenant John Ryan D Tayopon"
+                            onerror="this.onerror=null; this.src='https://placehold.co/420x460/0d1524/00f0ff?text=ID:+2LT-TAYOPON';"
+                        >
+                        <div class="scanline-sweep"></div>
+                    </div>
+
+                    <div class="id-tag-bar">
+                        <span>ID: 2LT-TAYOPON</span>
+                        <span class="verified">[VERIFIED]</span>
+                    </div>
+                </div>
+
+                <!-- Officer Information & Interactive System Log -->
+                <div>
+                    <div class="dossier-kicker">&gt; DESIGNATION // PHILIPPINE MARINE CORPS</div>
+                    <h1 class="officer-name">John Ryan D Tayopon</h1>
+                    <div class="rank-unit">2nd Lieutenant // 3rd Marine Rifle Battalion</div>
+
+                    <div class="role-badges">
+                        <span class="cyber-badge">Government Employee</span>
+                        <span class="cyber-badge cyan">Learning HTML &amp; CSS</span>
+                        <span class="cyber-badge emerald">Building Personal Portfolio</span>
+                    </div>
+
+                    <div class="bio-console">
+                        <div class="bio-console-header">
+                            <span>SYS.LOG // BIO_TRANSMISSION</span>
+                            <span id="log-mode">ENCRYPTED_SUMMARY</span>
+                        </div>
+                        <div id="bio-text">
+                            I am a Government Employee serving as a 2nd Lieutenant in the 3rd Marine Rifle Battalion. Currently learning HTML and CSS to build my own portfolio website.<span class="cursor-blink"></span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        <button type="button" class="cyber-btn" id="decrypt-btn" onclick="toggleDecryptBio()">
+                            DECRYPT FULL SYSTEM LOG
+                        </button>
+                        <a href="#css-lab" class="cyber-btn outline" style="text-decoration: none;">
+                            LAUNCH CSS_ALIGNMENT_TERMINAL
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3 & 4. MIDDLE GRID: SKILLS MATRIX & MISSION OBJECTIVES -->
+        <div class="mid-grid">
+
+            <!-- 3. CYBER SKILLS MATRIX -->
+            <section id="skills" class="cyber-panel">
+                <div class="section-header">
+                    <div>
+                        <div class="section-tag">// LOADED_MODULES // MY SKILLS</div>
+                        <h2 class="section-title">CORE COMPETENCY MATRIX</h2>
+                    </div>
+                </div>
+
+                <div class="module-list">
+                    <!-- Module 1 -->
+                    <div class="skill-module active-module" onclick="inspectModule(this, 'MOD_01 // MICROSOFT WORD: Configured for formal military memoranda, official correspondence, administrative orders, and structured documentation.')">
+                        <div class="module-top">
+                            <span class="module-name">Microsoft Word</span>
+                            <span class="hex-readout">0x5A // 90%</span>
+                        </div>
+                        <div class="neon-bar-track">
+                            <div class="neon-bar-fill" style="width: 90%;"></div>
+                        </div>
+                        <p class="module-spec">Document formatting, formal reports, official correspondence, and structured templates.</p>
+                    </div>
+
+                    <!-- Module 2 -->
+                    <div class="skill-module" onclick="inspectModule(this, 'MOD_02 // MICROSOFT EXCEL: Configured for unit rosters, logistical tracking tables, spreadsheet formulas, and structured data organization.')">
+                        <div class="module-top">
+                            <span class="module-name">Microsoft Excel</span>
+                            <span class="hex-readout">0x55 // 85%</span>
+                        </div>
+                        <div class="neon-bar-track">
+                            <div class="neon-bar-fill" style="width: 85%;"></div>
+                        </div>
+                        <p class="module-spec">Data tables, personnel checklists, inventory logs, and essential spreadsheet calculations.</p>
+                    </div>
+
+                    <!-- Module 3 -->
+                    <div class="skill-module" onclick="inspectModule(this, 'MOD_03 // BASIC COMPUTER KNOWLEDGE: Configured for OS navigation, digital file architecture, web browser tools, and beginner HTML/CSS code editing.')">
+                        <div class="module-top">
+                            <span class="module-name">Basic Computer Knowledge</span>
+                            <span class="hex-readout">0x58 // 88%</span>
+                        </div>
+                        <div class="neon-bar-track">
+                            <div class="neon-bar-fill" style="width: 88%;"></div>
+                        </div>
+                        <p class="module-spec">File management, digital office operations, web navigation, and beginner web development setup.</p>
+                    </div>
+                </div>
+
+                <div class="module-inspector" id="module-inspector">
+                    &gt; INSPECTOR: MOD_01 // MICROSOFT WORD: Configured for formal military memoranda, official correspondence, administrative orders, and structured documentation.
+                </div>
+            </section>
+
+            <!-- 4. MISSION OBJECTIVES -->
+            <section id="goals" class="cyber-panel">
+                <div class="section-header">
+                    <div>
+                        <div class="section-tag">// DIRECTIVES // MY LIFE GOALS</div>
+                        <h2 class="section-title">MISSION OBJECTIVES</h2>
+                    </div>
+                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">[CLICK TO CYCLE STATUS]</span>
+                </div>
+
+                <div class="directive-list">
+                    <!-- Goal 01 -->
+                    <article class="directive-card" onclick="cycleDirectiveStatus(this)">
+                        <div class="directive-top">
+                            <span class="directive-id">DIRECTIVE // 01</span>
+                            <span class="status-pill ACTIVE">ACTIVE</span>
+                        </div>
+                        <h3 class="directive-title">To learn web development</h3>
+                        <p class="directive-desc">
+                            Master semantic HTML structure, modern CSS styling, and interactive JavaScript logic step by step.
+                        </p>
+                    </article>
+
+                    <!-- Goal 02 -->
+                    <article class="directive-card" onclick="cycleDirectiveStatus(this)">
+                        <div class="directive-top">
+                            <span class="directive-id">DIRECTIVE // 02</span>
+                            <span class="status-pill IN_PROGRESS">IN_PROGRESS</span>
+                        </div>
+                        <h3 class="directive-title">To improve my skills</h3>
+                        <p class="directive-desc">
+                            Continuously sharpen computer literacy, administrative efficiency, and front-end coding discipline.
+                        </p>
+                    </article>
+
+                    <!-- Goal 03 -->
+                    <article class="directive-card" onclick="cycleDirectiveStatus(this)">
+                        <div class="directive-top">
+                            <span class="directive-id">DIRECTIVE // 03</span>
+                            <span class="status-pill TARGET">TARGET</span>
+                        </div>
+                        <h3 class="directive-title">To build my own portfolio</h3>
+                        <p class="directive-desc">
+                            Design, code, and deploy a personal web portfolio showcasing my military service, skills, and growth.
+                        </p>
+                    </article>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- 5. INTERACTIVE CSS TEXT ALIGNMENT TERMINAL -->
+        <section id="css-lab" class="cyber-panel">
+            <div class="section-header">
+                <div>
+                    <div class="section-tag">// CSS_ALIGNMENT_TERMINAL // WELCOME</div>
+                    <h2 class="section-title">INTERACTIVE CSS TEXT ALIGNMENT SANDBOX</h2>
+                </div>
+                <span class="cyber-badge emerald">LIVE_RENDER: ENABLED</span>
+            </div>
+
+            <div class="terminal-controls">
+                <div class="align-btn-group" role="group" aria-label="Text Alignment Controls">
+                    <button type="button" class="align-btn active" onclick="setTerminalAlign('left', this)">ALIGN: LEFT</button>
+                    <button type="button" class="align-btn" onclick="setTerminalAlign('center', this)">ALIGN: CENTER</button>
+                    <button type="button" class="align-btn" onclick="setTerminalAlign('right', this)">ALIGN: RIGHT</button>
+                    <button type="button" class="align-btn" onclick="setTerminalAlign('justify', this)">ALIGN: JUSTIFY</button>
+                </div>
+            </div>
+
+            <!-- Glowing Terminal Viewport -->
+            <div class="terminal-viewport" id="terminal-viewport" style="text-align: left;">
+                <h3 class="terminal-welcome">Welcome to my Portfolio</h3>
+                <p class="terminal-paragraph">
+                    This is a sample paragraph showing text alignment works in CSS. We can control how text looks using simple CSS properties.
+                </p>
+            </div>
+
+            <!-- Live CSS Syntax Preview & Copy Button -->
+            <div class="css-syntax-bar">
+                <div class="css-code-text" id="css-syntax-display">
+                    .portfolio-text { <span class="prop">text-align</span>: left; }
+                </div>
+                <button type="button" class="cyber-btn outline" id="copy-css-btn" onclick="copyTerminalCss()">
+                    COPY CSS
+                </button>
+            </div>
+        </section>
+
+        <!-- 6. FOOTER -->
+        <footer class="hud-footer">
+            <div>
+                <strong>2LT JOHN RYAN D TAYOPON</strong> // 3RD MARINE RIFLE BATTALION
+            </div>
+            <div>
+                STATUS: OPERATIONAL // &copy; <span id="current-year"></span> CYBER HUD PORTFOLIO
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // 1. Live Digital Telemetry Clock (Philippine Standard Time / Local Time)
+        function updateTelemetryClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, "0");
+            const minutes = String(now.getMinutes()).padStart(2, "0");
+            const seconds = String(now.getSeconds()).padStart(2, "0");
+            const clockEl = document.getElementById("hud-clock");
+            if (clockEl) {
+                clockEl.textContent = "SYS.TIME // " + hours + ":" + minutes + ":" + seconds;
+            }
+        }
+        updateTelemetryClock();
+        setInterval(updateTelemetryClock, 1000);
+
+        // Set Current Year
+        document.getElementById("current-year").textContent = new Date().getFullYear();
+
+        // 2. Decrypt Bio / System Log Typing Effect
+        let isDecrypted = false;
+        let typingTimer = null;
+
+        const shortBio = "I am a Government Employee serving as a 2nd Lieutenant in the 3rd Marine Rifle Battalion. Currently learning HTML and CSS to build my own portfolio website.";
+        const fullSystemLog = "[DECRYPTED RECORD] Officer: John Ryan D Tayopon | Rank: 2nd Lieutenant | Unit: 3rd Marine Rifle Battalion | Status: Government Employee actively training in HTML5 & CSS3 to engineer a responsive personal portfolio from the ground up.";
+
+        function typeText(element, text, speed) {
+            clearInterval(typingTimer);
+            element.innerHTML = "";
+            let index = 0;
+
+            typingTimer = setInterval(function () {
+                if (index < text.length) {
+                    element.textContent += text.charAt(index);
+                    index++;
+                } else {
+                    clearInterval(typingTimer);
+                    const cursor = document.createElement("span");
+                    cursor.className = "cursor-blink";
+                    element.appendChild(cursor);
+                }
+            }, speed);
+        }
+
+        function toggleDecryptBio() {
+            const bioEl = document.getElementById("bio-text");
+            const modeEl = document.getElementById("log-mode");
+            const btnEl = document.getElementById("decrypt-btn");
+
+            isDecrypted = !isDecrypted;
+
+            if (isDecrypted) {
+                modeEl.textContent = "DECRYPTED_DOSSIER";
+                modeEl.style.color = "#10b981";
+                btnEl.textContent = "ENCRYPT SYSTEM LOG";
+                typeText(bioEl, fullSystemLog, 16);
+            } else {
+                modeEl.textContent = "ENCRYPTED_SUMMARY";
+                modeEl.style.color = "#64748b";
+                btnEl.textContent = "DECRYPT FULL SYSTEM LOG";
+                typeText(bioEl, shortBio, 16);
+            }
+        }
+
+        // 3. Interactive Cyber Skill Module Inspector
+        function inspectModule(cardEl, description) {
+            const modules = document.querySelectorAll(".skill-module");
+            modules.forEach(function (mod) {
+                mod.classList.remove("active-module");
+            });
+            cardEl.classList.add("active-module");
+
+            const inspectorEl = document.getElementById("module-inspector");
+            inspectorEl.textContent = "> INSPECTOR: " + description;
+        }
+
+        // 4. Interactive Directive Status Toggle (ACTIVE -> IN_PROGRESS -> TARGET)
+        function cycleDirectiveStatus(cardEl) {
+            const pill = cardEl.querySelector(".status-pill");
+            const states = ["ACTIVE", "IN_PROGRESS", "TARGET"];
+            const current = pill.textContent.trim();
+            const nextIndex = (states.indexOf(current) + 1) % states.length;
+            const nextState = states[nextIndex];
+
+            pill.classList.remove("ACTIVE", "IN_PROGRESS", "TARGET");
+            pill.classList.add(nextState);
+            pill.textContent = nextState;
+        }
+
+        // 5. Interactive CSS Text Alignment Terminal
+        let currentAlignment = "left";
+
+        function setTerminalAlign(alignValue, btnEl) {
+            currentAlignment = alignValue;
+
+            // Update active button styling
+            const buttons = document.querySelectorAll(".align-btn");
+            buttons.forEach(function (btn) {
+                btn.classList.remove("active");
+            });
+            btnEl.classList.add("active");
+
+            // Apply alignment to viewport
+            const viewport = document.getElementById("terminal-viewport");
+            viewport.style.textAlign = alignValue;
+
+            // Update live CSS code display
+            const syntaxDisplay = document.getElementById("css-syntax-display");
+            syntaxDisplay.innerHTML = '.portfolio-text { <span class="prop">text-align</span>: ' + alignValue + '; }';
+        }
+
+        // Copy CSS Rule using execCommand for iframe compatibility
+        function copyTerminalCss() {
+            const rawCss = "text-align: " + currentAlignment + ";";
+            const copyBtn = document.getElementById("copy-css-btn");
+
+            const helper = document.createElement("textarea");
+            helper.value = rawCss;
+            helper.style.position = "fixed";
+            helper.style.opacity = "0";
+            document.body.appendChild(helper);
+            helper.select();
+
+            try {
+                document.execCommand("copy");
+                copyBtn.textContent = "COPIED [OK]";
+                setTimeout(function () {
+                    copyBtn.textContent = "COPY CSS";
+                }, 1600);
+            } catch (err) {
+                copyBtn.textContent = "READY";
+            }
+
+            document.body.removeChild(helper);
+        }
+
+        // 6. Active Navigation Highlight on Scroll
+        const hudSections = document.querySelectorAll("main section[id]");
+        const hudNavLinks = document.querySelectorAll(".hud-nav a");
+
+        window.addEventListener("scroll", function () {
+            let activeId = "identity";
+            hudSections.forEach(function (sec) {
+                if (window.scrollY >= sec.offsetTop - 130) {
+                    activeId = sec.getAttribute("id");
+                }
+            });
+
+            hudNavLinks.forEach(function (link) {
+                link.classList.remove("active");
+                if (link.getAttribute("href") === "#" + activeId) {
+                    link.classList.add("active");
+                }
+            });
+        });
+    </script>
 </body>
 </html>
